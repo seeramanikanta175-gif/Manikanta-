@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Alarm Clock</title>
+    <style>
+        /* General Page Styling */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        /* Clock Container Layout */
+        .clock-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 350px;
+        }
+
+        /* Digital Display */
+        .time-display {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        /* Inputs & Controls Layout */
+        .controls {
+            margin-bottom: 20px;
+        }
+
+        input[type="time"] {
+            font-size: 1.2rem;
+            padding: 8px;
+            border: none;
+            border-radius: 5px;
+            outline: none;
+            text-align: center;
+            width: 80%;
+        }
+
+        button {
+            font-size: 1.1rem;
+            padding: 10px 20px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s ease;
+            width: 85%;
+        }
+
+        /* Dynamic Button Context Styles */
+        .btn-set {
+            background-color: #2ecc71;
+            color: #fff;
+        }
+
+        .btn-set:hover {
+            background-color: #27ae60;
+        }
+
+        .btn-clear {
+            background-color: #e74c3c;
+            color: #fff;
+        }
+
+        .btn-clear:hover {
+            background-color: #c0392b;
+        }
+
+        /* Status Indicator text */
+        .status {
+            font-size: 1rem;
+            color: #f1c40f;
+            min-height: 24px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="clock-container">
+        <!-- Live Clock Display -->
+        <div class="time-display" id="clock">00:00:00</div>
+        
+        <!-- User Input Form Container -->
+        <div class="controls">
+            <input type="time" id="alarmTime">
+            <button id="alarmBtn" class="btn-set" onclick="toggleAlarm()">Set Alarm</button>
+        </div>
+        
+        <!-- Active Alarm Notification Context -->
+        <div class="status" id="statusMsg"></div>
+    </div>
+
+    <!-- Alarm Ringtone Audio (Uses a default online browser-friendly system beep link) -->
+    <audio id="alarmAudio" src="https://google.com" loop></audio>
+
+    <script>
+        const clockDisplay = document.getElementById('clock');
+        const alarmTimeInput = document.getElementById('alarmTime');
+        const alarmBtn = document.getElementById('alarmBtn');
+        const statusMsg = document.getElementById('statusMsg');
+        const alarmAudio = document.getElementById('alarmAudio');
+
+        let targetAlarmTime = null;
+        let isAlarmSet = false;
+
+        // 1. Core Loop: Updates time display every second
+        function updateClock() {
+            const now = new Date();
+            let hours = String(now.getHours()).padStart(2, '0');
+            let minutes = String(now.getMinutes()).padStart(2, '0');
+            let seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            const currentTimeString = `${hours}:${minutes}:${seconds}`;
+            clockDisplay.innerText = currentTimeString;
+
+            // 2. Logic Check: Triggers audio if current time matches alarm target
+            if (isAlarmSet && targetAlarmTime === `${hours}:${minutes}`) {
+                triggerAlarmNotification();
+            }
+        }
+
+        // 3. User Trigger: Alternates states between "Set" and "Clear/Stop"
+        function toggleAlarm() {
+            if (!isAlarmSet) {
+                // Setting Phase Validation
+                if (!alarmTimeInput.value) {
+                    statusMsg.innerText = "⚠️ Please select a valid time!";
+                    return;
+                }
+                
+                targetAlarmTime = alarmTimeInput.value; // Captures "HH:MM"
+                isAlarmSet = true;
+                
+                alarmTimeInput.disabled = true;
+                alarmBtn.innerText = "Clear Alarm";
+                alarmBtn.className = "btn-clear";
+                statusMsg.innerText = `🔔 Alarm set for ${targetAlarmTime}`;
+            } else {
+                // Reset/Clear Phase Action
+                isAlarmSet = false;
+                targetAlarmTime = null;
+                
+                alarmAudio.pause();
+                alarmAudio.currentTime = 0; // Rewinds track
+                
+                alarmTimeInput.disabled = false;
+                alarmBtn.innerText = "Set Alarm";
+                alarmBtn.className = "btn-set";
+                statusMsg.innerText = "";
+            }
+        }
+
+        // 4. Interface Handler: Fires loop changes when matching condition is hit
+        function triggerAlarmNotification() {
+            alarmAudio.play().catch(error => {
+                // Browser security protection catch block for un-interacted audio objects
+                console.log("Audio play blocked until user interacts with the document.");
+            });
+            statusMsg.innerText = "⏰ Wake Up! Time's Up!";
+        }
+
+        // Instantiate continuous background processing loop
+        setInterval(updateClock, 1000);
+        updateClock(); // Initial instant evaluation invocation 
+    </script>
+</body>
+</html>
